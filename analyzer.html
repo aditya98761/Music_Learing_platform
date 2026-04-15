@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NaadStudio – Pitch Analyzer</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0e1118;
+    --surface2: #141720;
+    --surface3: #1a1e2b;
+    --gold: #c9922a;
+    --gold-light: #e8b84b;
+    --gold-dim: rgba(201,146,42,0.12);
+    --amber: #f0a500;
+    --text: #e8dcc8;
+    --text-muted: #7a6e5f;
+    --text-dim: #4a4235;
+    --border: rgba(201,146,42,0.2);
+    --red: #e05c5c;
+    --green: #5ca87a;
+    --blue: #5c8ae0;
+    --glow: 0 0 40px rgba(201,146,42,0.1);
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Crimson Pro', serif;
+    background: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,146,42,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,146,42,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: rgba(8,10,15,0.9);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+    text-decoration: none;
+  }
+  .nav-links { display: flex; gap: 40px; list-style: none; }
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .nav-links a:hover, .nav-links a.active { color: var(--gold-light); }
+
+  .page-header {
+    position: relative;
+    z-index: 1;
+    padding: 140px 60px 60px;
+    text-align: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+  .page-eyebrow::before, .page-eyebrow::after {
+    content: "";
+    display: block;
+    width: 30px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.4;
+  }
+  .page-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(36px, 6vw, 64px);
+    letter-spacing: 6px;
+    background: linear-gradient(135deg, var(--gold-light), var(--amber));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+  .page-subtitle {
+    font-size: 17px;
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  .main {
+    position: relative;
+    z-index: 1;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 60px 40px 100px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 36px 44px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s;
+  }
+  .card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+
+  .card h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    letter-spacing: 3px;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+
+  /* UPLOAD AREA */
+  .upload-area {
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+    padding: 32px;
+    text-align: center;
+    margin-bottom: 20px;
+    transition: all 0.3s;
+    cursor: pointer;
+    background: var(--surface2);
+  }
+  .upload-area:hover {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .upload-icon { font-size: 32px; margin-bottom: 10px; }
+  .upload-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  input[type="file"] { display: none; }
+
+  audio {
+    width: 100%;
+    margin-top: 16px;
+    border-radius: 4px;
+    filter: sepia(0.3) hue-rotate(30deg) brightness(0.8);
+  }
+
+  /* BUTTONS */
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 20px; }
+
+  .btn {
+    padding: 12px 32px;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-start {
+    background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
+    color: #080a0f;
+    box-shadow: 0 4px 20px rgba(201,146,42,0.25);
+  }
+  .btn-start:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 30px rgba(201,146,42,0.45);
+  }
+  .btn-stop {
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+  .btn-stop:hover {
+    background: rgba(224,92,92,0.1);
+    border-color: var(--red);
+    color: var(--red);
+  }
+
+  /* METRICS GRID */
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+
+  .metric-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 20px 22px;
+  }
+
+  .metric-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+
+  .metric-value {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    color: var(--gold-light);
+    letter-spacing: 1px;
+  }
+
+  .metric-value.good { color: var(--green); }
+  .metric-value.avg  { color: var(--amber); }
+  .metric-value.poor { color: var(--red); }
+
+  /* SWARAS DISPLAY */
+  .swara-flow {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    min-height: 64px;
+    align-items: center;
+  }
+
+  .swara-chip {
+    padding: 6px 14px;
+    background: var(--gold-dim);
+    border: 1px solid rgba(201,146,42,0.3);
+    border-radius: 2px;
+    font-family: 'Space Mono', monospace;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    animation: fadeIn 0.3s ease;
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  .swara-placeholder {
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+  }
+
+  /* GRAPH */
+  #graph {
+    width: 100%;
+    height: 200px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: block;
+  }
+
+  /* FEEDBACK CARD */
+  .feedback-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--gold);
+    border-radius: 0 4px 4px 0;
+    padding: 20px 24px;
+    font-size: 17px;
+    color: var(--text-muted);
+    line-height: 1.7;
+    min-height: 60px;
+  }
+
+  .feedback-box.good { border-left-color: var(--green); color: var(--green); }
+  .feedback-box.warn { border-left-color: var(--amber); }
+
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 32px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .footer-logo { font-family: 'Cinzel', serif; font-size: 14px; letter-spacing: 4px; color: var(--gold-light); }
+  .footer-copy { font-size: 12px; color: var(--text-dim); font-family: 'Space Mono', monospace; }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="nav-logo">NAADSTUDIO</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Riyaz</a></li>
+    <li><a href="analyzer.html" class="active">Analyzer</a></li>
+    <li><a href="home.html">Home</a></li>
+  </ul>
+</nav>
+
+<div class="page-header">
+  <div class="page-eyebrow">AI Powered</div>
+  <h1 class="page-title">PITCH ANALYZER</h1>
+  <p class="page-subtitle">Your personal digital guru — listening, always.</p>
+</div>
+
+<div class="main">
+
+  <!-- UPLOAD -->
+  <div class="card">
+    <div class="card-label">Input</div>
+    <h2>Upload Audio</h2>
+
+    <label for="audioFile">
+      <div class="upload-area" id="drop-zone">
+        <div class="upload-icon">🎵</div>
+        <div class="upload-text">Click to upload or drag & drop</div>
+        <div style="font-size:13px; color:var(--text-dim);">WAV, MP3, OGG supported</div>
+      </div>
+    </label>
+    <input type="file" id="audioFile" accept="audio/*">
+
+    <audio id="player" controls style="display:none;"></audio>
+
+    <div class="btn-row">
+      <button class="btn btn-start" onclick="startAnalysis()">▶ Start Analysis</button>
+      <button class="btn btn-stop" onclick="stopAnalysis()">■ Stop</button>
+    </div>
+  </div>
+
+  <!-- LIVE METRICS -->
+  <div class="card">
+    <div class="card-label">Live Data</div>
+    <h2>Metrics</h2>
+
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="metric-label">Frequency</div>
+        <div class="metric-value" id="freq-display">— Hz</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Stability</div>
+        <div class="metric-value" id="stability">—</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Sustain</div>
+        <div class="metric-value" id="sustain">—</div>
+      </div>
+      <div class="metric-box">
+        <div class="metric-label">Dominant Swara</div>
+        <div class="metric-value" id="dominant-swara">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SWARA FLOW -->
+  <div class="card">
+    <div class="card-label">Detection</div>
+    <h2>Swara Flow</h2>
+    <div class="swara-flow" id="swaras">
+      <span class="swara-placeholder">Awaiting analysis…</span>
+    </div>
+  </div>
+
+  <!-- GRAPH -->
+  <div class="card">
+    <div class="card-label">Visualization</div>
+    <h2>Swara Graph</h2>
+    <canvas id="graph"></canvas>
+  </div>
+
+  <!-- FEEDBACK -->
+  <div class="card">
+    <div class="card-label">Guru Feedback</div>
+    <h2>🎯 Analysis</h2>
+    <div class="feedback-box" id="feedback">Awaiting analysis…</div>
+  </div>
+
+</div>
+
+<footer>
+  <div class="footer-logo">NAADSTUDIO</div>
+  <div class="footer-copy">© 2026 NaadStudio</div>
+</footer>
+
+<script>
+let audioContext, analyser, source;
+let animationId;
+let swaraTimeline = [];
+let lastSwara = null;
+let freqHistory = [];
+
+const canvas = document.getElementById("graph");
+const ctx = canvas.getContext("2d");
+let graphData = [];
+let timeStep = 0;
+
+const swaraY = { "Sa":0,"Re":1,"Ga":2,"Ma":3,"Pa":4,"Dha":5,"Ni":6 };
+const swaraColors = {
+  "Sa":"#e8b84b","Re":"#5c8ae0","Ga":"#5ca87a",
+  "Ma":"#e05c5c","Pa":"#a87a5c","Dha":"#5ca8a8","Ni":"#a85ca8"
+};
+const swaras = [
+  {name:"Sa",freq:261.63},{name:"Re",freq:293.66},
+  {name:"Ga",freq:329.63},{name:"Ma",freq:349.23},
+  {name:"Pa",freq:392},{name:"Dha",freq:440},
+  {name:"Ni",freq:493.88}
+];
+
+document.getElementById("audioFile").onchange = function(e){
+  const file = e.target.files[0];
+  if(file){
+    const url = URL.createObjectURL(file);
+    const player = document.getElementById("player");
+    player.src = url;
+    player.style.display = "block";
+    document.querySelector(".upload-text").textContent = file.name;
+    document.querySelector(".upload-icon").textContent = "✅";
+  }
+};
+
+async function startAnalysis(){
+  const player = document.getElementById("player");
+  if(!player.src){ alert("Please upload an audio file first."); return; }
+
+  player.loop = true;
+  await player.play();
+
+  audioContext = new (window.AudioContext || window.webkitAudioContext)();
+  await audioContext.resume();
+  analyser = audioContext.createAnalyser();
+  analyser.fftSize = 2048;
+  source = audioContext.createMediaElementSource(player);
+  source.connect(analyser);
+  analyser.connect(audioContext.destination);
+
+  swaraTimeline = [];
+  freqHistory = [];
+  graphData = [];
+  timeStep = 0;
+  analyze();
+}
+
+function analyze(){
+  const data = new Uint8Array(analyser.frequencyBinCount);
+  analyser.getByteFrequencyData(data);
+
+  let maxIndex = 0, maxVal = 0;
+  for(let i=0;i<data.length;i++){
+    if(data[i]>maxVal){ maxVal=data[i]; maxIndex=i; }
+  }
+
+  const nyquist = audioContext.sampleRate / 2;
+  let freq = (maxIndex / data.length) * nyquist;
+
+  if(freq > 80 && freq < 800 && maxVal > 10){
+    freqHistory.push(freq);
+    if(freqHistory.length > 60) freqHistory.shift();
+
+    document.getElementById("freq-display").textContent = freq.toFixed(1) + " Hz";
+
+    const swara = getSwara(freq);
+    if(swara && swara !== lastSwara){
+      swaraTimeline.push(swara);
+      lastSwara = swara;
+      if(swaraTimeline.length > 20) swaraTimeline.shift();
+    }
+
+    // Update swara display
+    const container = document.getElementById("swaras");
+    if(swaraTimeline.length > 0){
+      container.innerHTML = swaraTimeline.map(s =>
+        `<span class="swara-chip" style="border-color:${swaraColors[s]}40; color:${swaraColors[s]}">${s}</span>`
+      ).join('');
+    }
+
+    // Graph
+    if(swara){
+      graphData.push({ x: timeStep++, y: swaraY[swara] || 0, s: swara });
+      if(graphData.length > 80) graphData.shift();
+      drawGraph();
+    }
+
+    // Metrics
+    const variance = getVariance(freqHistory);
+    const stability = variance < 50 ? "Good" : variance < 150 ? "Average" : "Poor";
+    const sustain = freqHistory.length > 30 ? "Good" : "Weak";
+    const dom = getDominant(swaraTimeline);
+
+    const stabEl = document.getElementById("stability");
+    stabEl.textContent = stability;
+    stabEl.className = "metric-value " + (stability==="Good"?"good":stability==="Average"?"avg":"poor");
+
+    const susEl = document.getElementById("sustain");
+    susEl.textContent = sustain;
+    susEl.className = "metric-value " + (sustain==="Good"?"good":"poor");
+
+    if(dom) document.getElementById("dominant-swara").textContent = dom;
+
+    // Feedback
+    let fb = [];
+    if(stability === "Poor") fb.push("Maintain a steady voice — your pitch is wavering.");
+    if(stability === "Average") fb.push("Good effort. Try to hold each swara more steadily.");
+    if(sustain === "Weak") fb.push("Hold notes longer for deeper practice.");
+    if(swaraTimeline.length < 3) fb.push("Try exploring more swaras in your range.");
+    if(fb.length === 0) fb.push("Excellent! Your pitch is stable and sustained. Keep flowing.");
+
+    const fbEl = document.getElementById("feedback");
+    fbEl.textContent = fb.join(" ");
+    fbEl.className = fb[0].startsWith("Excellent") ? "feedback-box good" : "feedback-box warn";
+  }
+
+  animationId = requestAnimationFrame(analyze);
+}
+
+function getSwara(freq){
+  while(freq > 500) freq /= 2;
+  while(freq < 250) freq *= 2;
+  let closest = null, minDiff = Infinity;
+  for(let s of swaras){
+    let d = Math.abs(freq - s.freq);
+    if(d < minDiff){ minDiff=d; closest=s; }
+  }
+  return closest ? closest.name : null;
+}
+
+function getVariance(arr){
+  if(arr.length === 0) return 0;
+  const avg = arr.reduce((a,b)=>a+b,0)/arr.length;
+  return arr.reduce((a,b)=>a+(b-avg)**2,0)/arr.length;
+}
+
+function getDominant(arr){
+  if(!arr.length) return null;
+  const c = {};
+  arr.forEach(s=>c[s]=(c[s]||0)+1);
+  return Object.entries(c).sort((a,b)=>b[1]-a[1])[0][0];
+}
+
+function drawGraph(){
+  const W = canvas.offsetWidth;
+  const H = 200;
+  canvas.width = W;
+  canvas.height = H;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Background
+  ctx.fillStyle = "#141720";
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid lines
+  const labels = ["Sa","Re","Ga","Ma","Pa","Dha","Ni"];
+  const stepY = (H - 40) / 6;
+
+  for(let i=0;i<7;i++){
+    const y = H - 20 - i * stepY;
+    ctx.strokeStyle = "rgba(201,146,42,0.08)";
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(36, y);
+    ctx.lineTo(W, y);
+    ctx.stroke();
+
+    ctx.fillStyle = swaraColors[labels[i]] || "#7a6e5f";
+    ctx.font = "10px 'Space Mono', monospace";
+    ctx.fillText(labels[i], 4, y + 4);
+  }
+
+  if(graphData.length < 2) return;
+
+  // Draw line
+  const xStep = (W - 40) / Math.max(graphData.length, 1);
+
+  ctx.beginPath();
+  ctx.lineWidth = 2;
+
+  graphData.forEach((p, i) => {
+    const x = 40 + i * xStep;
+    const y = H - 20 - p.y * stepY;
+
+    if(i === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+
+  const grad = ctx.createLinearGradient(40, 0, W, 0);
+  grad.addColorStop(0, "rgba(201,146,42,0.3)");
+  grad.addColorStop(1, "#e8b84b");
+  ctx.strokeStyle = grad;
+  ctx.stroke();
+
+  // Dots
+  graphData.forEach((p, i) => {
+    const x = 40 + i * xStep;
+    const y = H - 20 - p.y * stepY;
+    ctx.beginPath();
+    ctx.arc(x, y, 3, 0, Math.PI * 2);
+    ctx.fillStyle = swaraColors[p.s] || "#e8b84b";
+    ctx.fill();
+  });
+}
+
+function stopAnalysis(){
+  cancelAnimationFrame(animationId);
+  const player = document.getElementById("player");
+  player.pause();
+  player.currentTime = 0;
+  player.loop = false;
+  if(source){ try{ source.disconnect(); }catch(e){} }
+  swaraTimeline = [];
+  lastSwara = null;
+  freqHistory = [];
+  document.getElementById("freq-display").textContent = "— Hz";
+  document.getElementById("stability").textContent = "—";
+  document.getElementById("sustain").textContent = "—";
+  document.getElementById("dominant-swara").textContent = "—";
+  document.getElementById("swaras").innerHTML = '<span class="swara-placeholder">Analysis stopped.</span>';
+  document.getElementById("feedback").textContent = "Awaiting analysis…";
+  document.getElementById("feedback").className = "feedback-box";
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+</script>
+
+</body>
+</html>

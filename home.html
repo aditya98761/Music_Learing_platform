@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>NaadStudio – Welcome</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080a0f;
+    --surface: #0e1118;
+    --surface2: #141720;
+    --gold: #c9922a;
+    --gold-light: #e8b84b;
+    --gold-dim: rgba(201,146,42,0.15);
+    --amber: #f0a500;
+    --text: #e8dcc8;
+    --text-muted: #7a6e5f;
+    --text-dim: #4a4235;
+    --border: rgba(201,146,42,0.2);
+    --glow: 0 0 40px rgba(201,146,42,0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Crimson Pro', serif;
+    background-color: var(--bg);
+    color: var(--text);
+    overflow-x: hidden;
+    min-height: 100vh;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(201,146,42,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(201,146,42,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Sound wave decoration */
+  .wave-bar {
+    display: inline-block;
+    width: 3px;
+    background: var(--gold);
+    border-radius: 2px;
+    margin: 0 1.5px;
+    animation: wave 1.2s ease-in-out infinite;
+    opacity: 0.7;
+  }
+  @keyframes wave {
+    0%, 100% { transform: scaleY(0.3); }
+    50% { transform: scaleY(1); }
+  }
+
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 20px 60px;
+    background: rgba(8,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+    text-decoration: none;
+  }
+
+  .nav-links {
+    display: flex;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  .nav-links a:hover { color: var(--gold-light); }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 120px 40px 80px;
+  }
+
+  .hero-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 30px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .hero-eyebrow::before,
+  .hero-eyebrow::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    opacity: 0.5;
+  }
+
+  .hero-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(52px, 9vw, 110px);
+    font-weight: 700;
+    letter-spacing: 8px;
+    line-height: 1;
+    background: linear-gradient(135deg, var(--gold-light) 0%, var(--amber) 40%, var(--gold) 70%, #a06818 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 10px;
+  }
+
+  .hero-subtitle-devanagari {
+    font-size: 28px;
+    color: rgba(201,146,42,0.6);
+    margin: 16px 0 8px;
+    letter-spacing: 2px;
+  }
+
+  .hero-meaning {
+    font-size: 14px;
+    color: var(--text-muted);
+    font-style: italic;
+    letter-spacing: 1px;
+    margin-bottom: 40px;
+  }
+
+  .wave-display {
+    display: flex;
+    align-items: flex-end;
+    height: 40px;
+    margin: 24px 0 48px;
+    gap: 0;
+  }
+  .wave-bar:nth-child(1) { height: 12px; animation-delay: 0s; }
+  .wave-bar:nth-child(2) { height: 28px; animation-delay: 0.1s; }
+  .wave-bar:nth-child(3) { height: 36px; animation-delay: 0.2s; }
+  .wave-bar:nth-child(4) { height: 20px; animation-delay: 0.3s; }
+  .wave-bar:nth-child(5) { height: 40px; animation-delay: 0.15s; }
+  .wave-bar:nth-child(6) { height: 24px; animation-delay: 0.05s; }
+  .wave-bar:nth-child(7) { height: 32px; animation-delay: 0.25s; }
+  .wave-bar:nth-child(8) { height: 16px; animation-delay: 0.35s; }
+  .wave-bar:nth-child(9) { height: 36px; animation-delay: 0.1s; }
+  .wave-bar:nth-child(10) { height: 22px; animation-delay: 0.2s; }
+  .wave-bar:nth-child(11) { height: 40px; animation-delay: 0.0s; }
+  .wave-bar:nth-child(12) { height: 18px; animation-delay: 0.3s; }
+  .wave-bar:nth-child(13) { height: 30px; animation-delay: 0.15s; }
+  .wave-bar:nth-child(14) { height: 26px; animation-delay: 0.05s; }
+  .wave-bar:nth-child(15) { height: 14px; animation-delay: 0.4s; }
+
+  .hero-desc {
+    font-size: 19px;
+    line-height: 1.8;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin-bottom: 56px;
+  }
+
+  .btn-row {
+    display: flex;
+    gap: 20px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    padding: 16px 44px;
+    background: linear-gradient(135deg, var(--gold) 0%, var(--amber) 100%);
+    color: #080a0f;
+    border: none;
+    border-radius: 2px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 30px rgba(201,146,42,0.3);
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 40px rgba(201,146,42,0.5);
+  }
+
+  .btn-outline {
+    padding: 16px 44px;
+    background: transparent;
+    color: var(--gold-light);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    font-family: 'Cinzel', serif;
+    font-size: 13px;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  .btn-outline:hover {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+    transform: translateY(-3px);
+  }
+
+  /* DIVIDER */
+  .section-divider {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 0 40px;
+  }
+  .section-divider span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    white-space: nowrap;
+  }
+  .section-divider::before, .section-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+  }
+
+  /* MOOD SECTION */
+  .mood-section {
+    position: relative;
+    z-index: 1;
+    padding: 80px 40px;
+    text-align: center;
+  }
+
+  .section-title {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .section-quote {
+    font-size: 22px;
+    font-style: italic;
+    color: var(--text-muted);
+    margin-bottom: 60px;
+    line-height: 1.7;
+  }
+
+  .mood-grid {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    flex-wrap: wrap;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+
+  .mood-card {
+    text-decoration: none;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 36px 30px;
+    width: 240px;
+    border-radius: 4px;
+    transition: all 0.4s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .mood-card::before {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    transform: scaleX(0);
+    transition: transform 0.4s ease;
+  }
+
+  .mood-card:hover {
+    transform: translateY(-8px);
+    background: var(--surface2);
+    border-color: rgba(201,146,42,0.4);
+    box-shadow: var(--glow);
+  }
+
+  .mood-card:hover::before { transform: scaleX(1); }
+
+  .mood-icon {
+    font-size: 36px;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  .mood-card h3 {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    letter-spacing: 2px;
+    color: var(--gold-light);
+    margin-bottom: 10px;
+  }
+
+  .mood-card p {
+    font-size: 15px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* ANALYZER FEATURE */
+  .feature-section {
+    position: relative;
+    z-index: 1;
+    padding: 60px 40px 100px;
+  }
+
+  .feature-card {
+    max-width: 700px;
+    margin: 0 auto;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .feature-card::after {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .feature-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+  }
+
+  .feature-card h2 {
+    font-family: 'Cinzel', serif;
+    font-size: 32px;
+    letter-spacing: 3px;
+    color: var(--text);
+    margin-bottom: 14px;
+  }
+
+  .feature-card p {
+    font-size: 17px;
+    color: var(--text-muted);
+    margin-bottom: 36px;
+    line-height: 1.7;
+  }
+
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    padding: 40px 60px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-logo {
+    font-family: 'Cinzel', serif;
+    font-size: 16px;
+    letter-spacing: 4px;
+    color: var(--gold-light);
+  }
+
+  .footer-right {
+    text-align: right;
+  }
+
+  .footer-copy {
+    font-size: 12px;
+    color: var(--text-dim);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .footer-line {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-style: italic;
+    margin-top: 4px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <a href="home.html" class="nav-logo">NAADSTUDIO</a>
+  <ul class="nav-links">
+    <li><a href="index.html">Riyaz</a></li>
+    <li><a href="analyzer.html">Analyzer</a></li>
+    <li><a href="#">About</a></li>
+  </ul>
+</nav>
+
+<section class="hero">
+  <div class="hero-eyebrow">Indian Classical Music Practice</div>
+  <h1 class="hero-title">NAAD<br>STUDIO</h1>
+  <div class="hero-subtitle-devanagari">नादब्रह्म तस्मै नमः</div>
+  <div class="hero-meaning">Salutations to the Divine Sound</div>
+
+  <div class="wave-display">
+    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+    <span class="wave-bar"></span><span class="wave-bar"></span><span class="wave-bar"></span>
+  </div>
+
+  <p class="hero-desc">
+    A digital sanctuary for students of Indian Classical Music.
+    Practice your daily riyaz with immersive tanpura, tabla accompaniment,
+    and AI-powered pitch analysis.
+  </p>
+
+  <div class="btn-row">
+    <a href="https://en.wikipedia.org/wiki/Indian_classical_music" target="_blank" class="btn-outline">Explore Classical Music</a>
+    <a href="index.html" class="btn-primary">Begin Riyaz</a>
+  </div>
+</section>
+
+<div class="section-divider"><span>Choose Your Practice</span></div>
+
+<section class="mood-section">
+  <div class="section-title">Sessions</div>
+  <p class="section-quote">
+    In the stillness of sound,<br>the self begins to listen.
+  </p>
+
+  <div class="mood-grid">
+    <a href="index.html" class="mood-card">
+      <span class="mood-icon">🌅</span>
+      <h3>Morning Riyaz</h3>
+      <p>Begin with clarity and swara.</p>
+    </a>
+    <a href="index.html" class="mood-card">
+      <span class="mood-icon">🌇</span>
+      <h3>Evening Practice</h3>
+      <p>Flow with rhythm and devotion.</p>
+    </a>
+    <a href="index.html" class="mood-card">
+      <span class="mood-icon">🌙</span>
+      <h3>Night Meditation</h3>
+      <p>Immerse in the depth of naad.</p>
+    </a>
+  </div>
+</section>
+
+<div class="section-divider"><span>AI Powered</span></div>
+
+<section class="feature-section">
+  <div class="feature-card">
+    <div class="feature-label">Real-time Analysis</div>
+    <h2>Pitch Analyzer</h2>
+    <p>Let AI listen as you sing. Get instant feedback on pitch accuracy, swara detection, stability, and sustain — your personal digital guru.</p>
+    <a href="analyzer.html" class="btn-primary">🎯 Analyze My Pitch</a>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-logo">NAADSTUDIO</div>
+  <div class="footer-right">
+    <div class="footer-copy">© 2026 NaadStudio • Dedicated to Indian Classical Music</div>
+    <div class="footer-line">"Where sound becomes devotion."</div>
+  </div>
+</footer>
+
+</body>
+</html>
