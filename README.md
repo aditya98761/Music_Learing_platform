@@ -88,4 +88,3 @@ This project is hosted using GitHub Pages:
 
 This project is open-source and available under the MIT License.
 
-## 📁 Project Structure
